@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using SmhiWeather.Client;
 using SmhiWeather.Client.Dtos;
 
@@ -27,31 +29,54 @@ public sealed class StationResolver
             ?? throw new CityNotFoundException(city);
     }
 
-    /// Resolves free-text city to a station (case-insensitive),
-    /// prefers active stations and the most specific name match
+    /// Resolves free-text city to a station (case-insensitive)
+    /// Tries all match levels for active stations first, then falls back to inactive.
     private static StationSummaryDto? Match(IReadOnlyList<StationSummaryDto> stations, string city)
     {
         var query = city.Trim();
 
-        return PreferActive(stations, s => string.Equals(s.Name, query, StringComparison.OrdinalIgnoreCase))
-            ?? PreferActive(stations, s => s.Name?.StartsWith(query, StringComparison.OrdinalIgnoreCase) == true)
-            ?? PreferActive(stations, s => s.Name?.Contains(query, StringComparison.OrdinalIgnoreCase) == true);
+        return FirstActive(stations, s => NameEquals(s.Name, query))
+            ?? FirstActive(stations, s => NameStartsWith(s.Name, query))
+            ?? FirstActive(stations, s => NameContains(s.Name, query))
+            ?? FirstInactive(stations, s => NameEquals(s.Name, query))
+            ?? FirstInactive(stations, s => NameStartsWith(s.Name, query))
+            ?? FirstInactive(stations, s => NameContains(s.Name, query));
     }
 
-    private static StationSummaryDto? PreferActive(IReadOnlyList<StationSummaryDto> stations, Func<StationSummaryDto, bool> predicate)
+    private static StationSummaryDto? FirstActive(IReadOnlyList<StationSummaryDto> stations, Func<StationSummaryDto, bool> predicate)
     {
-        StationSummaryDto? inactiveMatch = null;
-        foreach (var station in stations)
+        foreach (var s in stations)
+            if (s.Active && predicate(s))
+                return s;
+        return null;
+    }
+
+    private static StationSummaryDto? FirstInactive(IReadOnlyList<StationSummaryDto> stations, Func<StationSummaryDto, bool> predicate)
+    {
+        foreach (var s in stations)
+            if (!s.Active && predicate(s))
+                return s;
+        return null;
+    }
+
+    private static bool NameEquals(string? name, string query) =>
+        name is not null && string.Equals(RemoveDiacritics(name), RemoveDiacritics(query), StringComparison.OrdinalIgnoreCase);
+
+    private static bool NameStartsWith(string? name, string query) =>
+        name is not null && RemoveDiacritics(name).StartsWith(RemoveDiacritics(query), StringComparison.OrdinalIgnoreCase);
+
+    private static bool NameContains(string? name, string query) =>
+        name is not null && RemoveDiacritics(name).Contains(RemoveDiacritics(query), StringComparison.OrdinalIgnoreCase);
+
+    private static string RemoveDiacritics(string text)
+    {
+        var normalized = text.Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder(normalized.Length);
+        foreach (var c in normalized)
         {
-            if (!predicate(station))
-                continue;
-
-            if (station.Active)
-                return station;
-
-            inactiveMatch ??= station;
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                sb.Append(c);
         }
-
-        return inactiveMatch;
+        return sb.ToString().Normalize(NormalizationForm.FormC);
     }
 }
