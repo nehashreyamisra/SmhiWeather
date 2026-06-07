@@ -9,6 +9,7 @@ internal sealed class FakeSmhiClient : ISmhiClient
     public StationSetResponse StationSet { get; init; } = new();
     public StationListResponse Stations { get; init; } = new();
     public SingleStationResponse? SingleStation { get; init; }
+    public SingleStationResponse? SingleStationHour { get; init; }
 
     public Task<StationSetResponse> GetLatestHourAllStationsAsync(int parameter, CancellationToken cancellationToken = default) =>
         Task.FromResult(StationSet);
@@ -18,4 +19,7 @@ internal sealed class FakeSmhiClient : ISmhiClient
 
     public Task<SingleStationResponse?> GetLatestMonthsForStationAsync(int parameter, int stationId, CancellationToken cancellationToken = default) =>
         Task.FromResult(SingleStation);
+
+    public Task<SingleStationResponse?> GetLatestDayForStationAsync(int parameter, int stationId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(SingleStationHour);
 }

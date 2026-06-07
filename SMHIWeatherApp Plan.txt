@@ -1,0 +1,20 @@
+SmhiWeather/
+├── SmhiWeather.sln
+├── src/
+│   ├── SmhiWeather.Client/          # boundary: HTTP + DTOs + mapping
+│   │   ├── ISmhiClient.cs
+│   │   ├── SmhiClient.cs
+│   │   ├── SmhiOptions.cs
+│   │   ├── SmhiException.cs
+│   │   └── Dtos/                     # internal, deserialization-only
+│   │       ├── StationSetResponse.cs
+│   │       ├── SingleStationResponse.cs
+│   │       └── ValueDto.cs
+│   ├── SmhiWeather.Core/            # trust zone: domain + business logic
+│   │   ├── Models/                  # TemperatureReading, RainfallTotal
+│   │   └── Services/                # TemperatureService, RainfallService
+│   └── SmhiWeather.App/             # entry point (CLI/host)
+│       ├── Program.cs
+│       └── appsettings.json
+└── tests/
+    └── SmhiWeather.Tests/

@@ -31,13 +31,24 @@ public sealed class SmhiClient : ISmhiClient
     public async Task<SingleStationResponse?> GetLatestMonthsForStationAsync(int parameter, int stationId, CancellationToken cancellationToken = default)
     {
         var path = $"version/{_options.ApiVersion}/parameter/{parameter}/station/{stationId}/period/latest-months/data.json";
+        return await GetOptionalAsync<SingleStationResponse>(path, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<SingleStationResponse?> GetLatestDayForStationAsync(int parameter, int stationId, CancellationToken cancellationToken = default)
+    {
+        var path = $"version/{_options.ApiVersion}/parameter/{parameter}/station/{stationId}/period/latest-day/data.json";
+        return await GetOptionalAsync<SingleStationResponse>(path, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<T?> GetOptionalAsync<T>(string path, CancellationToken cancellationToken) where T : class
+    {
         using var response = await _http.GetAsync(path, cancellationToken).ConfigureAwait(false);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
             return null;
 
         await EnsureSuccessAsync(response, path).ConfigureAwait(false);
-        return await DeserializeAsync<SingleStationResponse>(response, path, cancellationToken).ConfigureAwait(false);
+        return await DeserializeAsync<T>(response, path, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<T> GetRequiredAsync<T>(string path, CancellationToken cancellationToken)

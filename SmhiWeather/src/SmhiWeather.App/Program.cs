@@ -53,6 +53,9 @@ app.Use(async (context, next) =>
 app.MapGet("/api/temperature/average", (TemperatureService service, CancellationToken ct) =>
     service.GetSwedenAverageLastHourAsync(ct));
 
+app.MapGet("/api/temperature", (TemperatureService service, string? city, CancellationToken ct) =>
+    service.GetCityTemperatureLastHourAsync(string.IsNullOrWhiteSpace(city) ? "Lund" : city, ct));
+
 app.MapGet("/api/rainfall", (RainfallService service, string? city, CancellationToken ct) =>
     service.GetCityTotalLastMonthsAsync(string.IsNullOrWhiteSpace(city) ? "Lund" : city, ct));
 
