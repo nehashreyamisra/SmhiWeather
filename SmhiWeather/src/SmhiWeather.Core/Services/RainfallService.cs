@@ -7,7 +7,7 @@ namespace SmhiWeather.Core.Services;
 
 public sealed class RainfallService
 {
-    /// SMHI Parameter 23: monthly sum of precipitation
+    // SMHI Parameter 23: monthly sum of precipitation
     private const int MonthlyPrecipitationParameter = 23;
 
     private readonly ISmhiClient _client;
@@ -47,7 +47,7 @@ public sealed class RainfallService
             MonthCount: monthly.Count);
     }
 
-    /// Parses monthly precipitation entries
+    // Parses monthly precipitation entries
     private static List<(double Millimeters, DateTimeOffset From, DateTimeOffset To)> ParseMonthlyValues(IReadOnlyList<ValueDto>? values)
     {
         var result = new List<(double, DateTimeOffset, DateTimeOffset)>();

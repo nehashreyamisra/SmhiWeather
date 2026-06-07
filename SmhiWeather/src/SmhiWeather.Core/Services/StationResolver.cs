@@ -5,7 +5,7 @@ using SmhiWeather.Client.Dtos;
 
 namespace SmhiWeather.Core.Services;
 
-/// Resolves free-text city name to the SMHI station that should serve it
+// Resolves free-text city name to the SMHI station that should serve it
 public sealed class StationResolver
 {
     private readonly ISmhiClient _client;
@@ -15,7 +15,7 @@ public sealed class StationResolver
         _client = client;
     }
 
-    /// Finds station that best matches "city" parameter among SMHI's stations
+    // Finds station that best matches "city" parameter among SMHI's stations
     public async Task<StationSummaryDto> ResolveAsync(int parameter, string city, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(city))
@@ -29,8 +29,8 @@ public sealed class StationResolver
             ?? throw new CityNotFoundException(city);
     }
 
-    /// Resolves free-text city to a station (case-insensitive)
-    /// Tries all match levels for active stations first, then falls back to inactive.
+    // Resolves free-text city to a station (case-insensitive)
+    // Tries all match levels for active stations first, then falls back to inactive.
     private static StationSummaryDto? Match(IReadOnlyList<StationSummaryDto> stations, string city)
     {
         var query = city.Trim();

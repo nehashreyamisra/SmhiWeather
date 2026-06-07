@@ -26,7 +26,7 @@ public sealed class TemperatureService
         var readings = new List<TemperatureReading>();
         foreach (var station in response.Station)
         {
-            // Skip any placeholders or mmissing values
+            // Skip any placeholders or missing values
             var latest = station.Value is { Count: > 0 } values ? values[^1] : null;
             if (latest is null ||
                 !double.TryParse(latest.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var celsius))
